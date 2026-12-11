@@ -1,431 +1,468 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>THE SOVEREIGN VAULT | $ PROTOCOL</title>
-    <style>
-        :root {
-            --bg-void: #020203;
-            --card-bg: rgba(10, 10, 14, 0.88);
-            --gold: #e5b82b;
-            --gold-glow: rgba(229, 184, 43, 0.35);
-            --dollar-green: #00ff66;
-            --text-main: #f5f5f7;
-            --text-muted: #8b8b96;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>0.0001% SOVEREIGN VAULT | DEV EDITION</title>
+  <style>
+    :root {
+      --bg-void: #030305;
+      --surface: #0a0a0f;
+      --card: #0f0f17;
+      --border: #1e1e2c;
+      --gold: #d4af37;
+      --green: #00ff66;
+      --text: #e6e6ef;
+      --muted: #848496;
+      --red: #ff4444;
+    }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+    }
 
-        body {
-            background-color: var(--bg-void);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow-x: hidden;
-            position: relative;
-        }
+    body {
+      background: var(--bg-void);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      position: relative;
+      overflow-x: hidden;
+    }
 
-        #dollar-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-            pointer-events: none;
-        }
+    #dollar-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.35;
+    }
 
-        .dark-vignette {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle at center, rgba(2,2,3,0.25) 0%, rgba(0,0,0,0.92) 100%);
-            z-index: 1;
-            pointer-events: none;
-        }
+    .vignette {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(3, 3, 5, 0.55) 0%, rgba(3, 3, 5, 0.95) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
 
-        #gatekeeper {
-            position: relative;
-            z-index: 2;
-            max-width: 560px;
-            width: 92%;
-            background: var(--card-bg);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(229, 184, 43, 0.25);
-            box-shadow: 0 0 60px rgba(0, 0, 0, 0.95), 0 0 25px var(--gold-glow);
-            padding: 40px;
-            border-radius: 14px;
-            text-align: center;
-        }
+    .panel {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 720px;
+      background: rgba(10, 10, 15, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), 0 0 24px rgba(0, 255, 102, 0.08);
+    }
 
-        .badge {
-            display: inline-block;
-            font-size: 11px;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            color: var(--dollar-green);
-            border: 1px solid rgba(0, 255, 102, 0.4);
-            background: rgba(0, 255, 102, 0.06);
-            padding: 5px 14px;
-            border-radius: 20px;
-            margin-bottom: 20px;
-            font-weight: 600;
-        }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
 
-        h1 {
-            font-size: 30px;
-            font-weight: 800;
-            letter-spacing: 1.5px;
-            margin-bottom: 12px;
-            text-shadow: 0 0 20px rgba(229, 184, 43, 0.25);
-        }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
 
-        p.subtitle {
-            color: var(--text-muted);
-            font-size: 14px;
-            line-height: 1.6;
-            margin-bottom: 28px;
-        }
+    .top-title {
+      margin-left: 8px;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      color: var(--green);
+      font-weight: 700;
+    }
 
-        .question-box {
-            background: rgba(5, 5, 7, 0.9);
-            border-left: 3px solid var(--gold);
-            padding: 18px;
-            text-align: left;
-            margin-bottom: 24px;
-            border-radius: 6px;
-        }
+    .alert-box {
+      background: rgba(255, 68, 68, 0.08);
+      border-left: 3px solid var(--red);
+      color: #ff9999;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
 
-        .question-box p {
-            font-size: 15px;
-            color: #e8e8ee;
-            line-height: 1.5;
-        }
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
 
-        input[type="text"] {
-            width: 100%;
-            padding: 14px 16px;
-            background: #0c0c10;
-            border: 1px solid #262630;
-            color: #fff;
-            border-radius: 8px;
-            font-size: 15px;
-            outline: none;
-            margin-bottom: 16px;
-            transition: border 0.3s, box-shadow 0.3s;
-        }
+    .q-tag {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
 
-        input[type="text"]:focus {
-            border-color: var(--gold);
-            box-shadow: 0 0 12px var(--gold-glow);
-        }
+    .q-prompt {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
 
-        button {
-            width: 100%;
-            padding: 15px;
-            background: linear-gradient(135deg, #e5b82b, #a67c00);
-            color: #000;
-            font-weight: 800;
-            font-size: 15px;
-            letter-spacing: 1.2px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            text-transform: uppercase;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
+    textarea {
+      width: 100%;
+      min-height: 70px;
+      background: #06060a;
+      color: var(--green);
+      border: 1px solid #29293b;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 13px;
+      resize: vertical;
+      outline: none;
+    }
 
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 25px var(--gold-glow);
-        }
+    textarea:focus {
+      border-color: var(--green);
+    }
 
-        #error-msg {
-            color: #ff4d4d;
-            font-size: 13px;
-            margin-top: 12px;
-            display: none;
-        }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+    }
 
-        #vault {
-            position: relative;
-            z-index: 2;
-            display: none;
-            max-width: 920px;
-            width: 92%;
-            padding: 40px 20px;
-            animation: fadeIn 0.8s ease forwards;
-        }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+    button {
+      cursor: pointer;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 11px 18px;
+      transition: 0.2s ease;
+    }
 
-        .vault-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: var(--card-bg);
-            border: 1px solid #1f1f28;
-            padding: 22px 26px;
-            border-radius: 12px;
-            margin-bottom: 25px;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
+    .btn-primary {
+      background: var(--green);
+      color: #041208;
+      border: none;
+    }
 
-        .status-dot {
-            height: 10px;
-            width: 10px;
-            background-color: var(--dollar-green);
-            border-radius: 50%;
-            display: inline-block;
-            box-shadow: 0 0 12px var(--dollar-green);
-            margin-right: 8px;
-        }
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 0 14px rgba(0, 255, 102, 0.35);
+    }
 
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 20px;
-            margin-bottom: 25px;
-        }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
 
-        .card {
-            background: var(--card-bg);
-            backdrop-filter: blur(10px);
-            border: 1px solid #1d1d26;
-            padding: 25px;
-            border-radius: 12px;
-            transition: all 0.3s ease;
-            position: relative;
-            cursor: pointer;
-        }
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: var(--gold);
+    }
 
-        .card:hover, .card.active-shortcut {
-            border-color: var(--gold);
-            box-shadow: 0 0 28px rgba(229, 184, 43, 0.2);
-            transform: translateY(-4px);
-        }
+    .err-msg {
+      margin-top: 12px;
+      color: var(--red);
+      font-size: 12.5px;
+      display: none;
+    }
 
-        .shortcut-key {
-            position: absolute;
-            top: 15px;
-            right: 15px;
-            background: #15151c;
-            color: var(--gold);
-            font-size: 11px;
-            padding: 4px 8px;
-            border-radius: 5px;
-            border: 1px solid #2e2e3a;
-            font-family: monospace;
-        }
+    #vault-view {
+      display: none;
+      max-width: 960px;
+    }
 
-        .card h3 {
-            color: var(--gold);
-            font-size: 18px;
-            margin-bottom: 10px;
-        }
+    .vault-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
 
-        .card p {
-            color: var(--text-muted);
-            font-size: 14px;
-            line-height: 1.6;
-        }
+    .badge {
+      font-size: 12px;
+      color: var(--green);
+      border: 1px solid var(--green);
+      background: rgba(0, 255, 102, 0.08);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
 
-        .secret-console {
-            background: rgba(6, 6, 9, 0.92);
-            border: 1px solid #22222c;
-            padding: 25px;
-            border-radius: 12px;
-        }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
 
-        .console-title {
-            font-family: monospace;
-            color: var(--dollar-green);
-            font-size: 13px;
-            margin-bottom: 10px;
-        }
+    .secret-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
 
-        #console-output {
-            font-size: 15px;
-            line-height: 1.7;
-            color: #e2e2ea;
-        }
-    </style>
+    .secret-box:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .key-pill {
+      display: inline-block;
+      font-size: 11px;
+      color: var(--gold);
+      background: #191926;
+      border: 1px solid #323248;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+
+    .secret-box h3 {
+      font-size: 15px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .secret-box p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .console {
+      background: #06060a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 12.5px;
+      color: var(--green);
+      line-height: 1.65;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 14px;
+      background: var(--green);
+      margin-left: 4px;
+      vertical-align: middle;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+  </style>
 </head>
 <body>
+  <canvas id="dollar-canvas"></canvas>
+  <div class="vignette"></div>
 
-    <canvas id="dollar-canvas"></canvas>
-    <div class="dark-vignette"></div>
-
-    <div id="gatekeeper">
-        <div class="badge">$ SELF-MADE ONLY $</div>
-        <h1>THE 0.0001% VAULT</h1>
-        <p class="subtitle">Zero inheritance. Pure leverage. Answer the gatekeeper question to enter the dark terminal.</p>
-        
-        <div class="question-box">
-            <p><strong>THE GATEKEEPER QUESTION:</strong><br>
-            "If you lose $100M today and start from zero in an unknown city with only a laptop, what is the VERY FIRST thing you build—a product, an audience, or distribution?"</p>
-        </div>
-
-        <input type="text" id="answerInput" placeholder="Type your answer (e.g., Distribution)..." autocomplete="off">
-        <button onclick="verifyAccess()">Verify Mindset & Enter</button>
-        <p id="error-msg">Access Denied. Think like a billionaire, not an employee. (Hint: Distribution wins)</p>
+  <main class="panel" id="gate-view">
+    <div class="top-bar">
+      <span class="dot red"></span>
+      <span class="dot yellow"></span>
+      <span class="dot green"></span>
+      <span class="top-title">ROOT_VAULT // 0.0001% GATEKEEPER</span>
     </div>
 
-    <div id="vault">
-        <div class="vault-header">
-            <div>
-                <span class="status-dot"></span>
-                <span style="font-size: 12px; letter-spacing: 2px; color: var(--text-muted);">VERIFIED SELF-MADE ACCESS</span>
-                <h1 style="margin-top: 6px;">SOVEREIGN COMMAND CENTER</h1>
-            </div>
-            <div style="font-size: 12px; color: var(--gold); font-family: monospace;">
-                KEYS: [1] [2] [3] [B]
-            </div>
-        </div>
-
-        <div class="grid">
-            <div class="card" id="card-1" onclick="triggerShortcut('1')">
-                <span class="shortcut-key">KEY: 1</span>
-                <h3>01. Asymmetric Leverage</h3>
-                <p>Stop trading time for money. Use code, media, and capital—assets that replicate at zero marginal cost while you sleep.</p>
-            </div>
-
-            <div class="card" id="card-2" onclick="triggerShortcut('2')">
-                <span class="shortcut-key">KEY: 2</span>
-                <h3>02. Equity Over Salary</h3>
-                <p>You never get rich renting out your time. Own pieces of scalable businesses. If you don't own equity, you don't own your freedom.</p>
-            </div>
-
-            <div class="card" id="card-3" onclick="triggerShortcut('3')">
-                <span class="shortcut-key">KEY: 3</span>
-                <h3>03. Monopoly Creation</h3>
-                <p>Competition is for losers. Build something 10x better in a niche so specific that you become the only logical choice globally.</p>
-            </div>
-        </div>
-
-        <div class="secret-console">
-            <div class="console-title">> SYSTEM TERMINAL // $ ENGINE ACTIVE</div>
-            <div id="console-output">
-                Welcome to the inner circle. Press <strong>1</strong>, <strong>2</strong>, <strong>3</strong>, or <strong>B</strong> on your keyboard to execute Billionaire Wealth Shortcuts.
-            </div>
-        </div>
+    <div class="alert-box">
+      ACCESS LOCKED: Answer all 3 founder/builder questions with real substance (min 15 chars each) to enter.
     </div>
 
-    <script>
-        const canvas = document.getElementById('dollar-canvas');
-        const ctx = canvas.getContext('2d');
+    <div class="q-card">
+      <span class="q-tag">01 // DOWNSIDE &amp; CONVICTION</span>
+      <p class="q-prompt">When your capital or reputation was on the line early on, what exact operational mechanism protected you from total wipeout?</p>
+      <textarea id="q1" placeholder="Write your answer..."></textarea>
+    </div>
 
-        let width, height, dollars;
-        const dollarCount = 75;
+    <div class="q-card">
+      <span class="q-tag">02 // LOW-LEVERAGE FLIP</span>
+      <p class="q-prompt">In a deal or standoff where you had almost no leverage, what specific variable did you change to shift power in your favor?</p>
+      <textarea id="q2" placeholder="Write your answer..."></textarea>
+    </div>
 
-        function initCanvas() {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-            dollars = [];
+    <div class="q-card">
+      <span class="q-tag">03 // NON-CASH BOTTLENECK</span>
+      <p class="q-prompt">During scaling, what non-monetary bottleneck slowed growth, and how did you break it without just throwing money at it?</p>
+      <textarea id="q3" placeholder="Write your answer..."></textarea>
+    </div>
 
-            for (let i = 0; i < dollarCount; i++) {
-                const isGold = Math.random() > 0.65;
-                dollars.push({
-                    x: Math.random() * width,
-                    y: Math.random() * height,
-                    size: Math.floor(Math.random() * 18) + 14,
-                    speedY: Math.random() * 1.4 + 0.5,
-                    driftX: (Math.random() - 0.5) * 0.4,
-                    alpha: Math.random() * 0.45 + 0.12,
-                    color: isGold ? '229, 184, 43' : '0, 255, 102',
-                    rotation: (Math.random() - 0.5) * 0.3
-                });
-            }
+    <div class="actions">
+      <span style="font-size: 12px; color: var(--muted);" id="char-status">0 / 3 answers ready</span>
+      <div class="btn-group">
+        <button type="button" class="btn-ghost" onclick="fillSampleAnswers()">TEST FILL</button>
+        <button type="button" class="btn-primary" onclick="unlockVault()">UNLOCK VAULT</button>
+      </div>
+    </div>
+    <p class="err-msg" id="err-msg">Har answer kam se kam 15 characters ka hona chahiye.</p>
+  </main>
+
+  <section class="panel" id="vault-view">
+    <div class="vault-header">
+      <div>
+        <h1 style="font-size: 18px; color: var(--gold);">DARK SOVEREIGN VAULT // ACTIVE</h1>
+        <p style="font-size: 12px; color: var(--muted); margin-top: 4px;">Operator: Vansh | Shortcuts: [1] [2] [3] [L] Lock</p>
+      </div>
+      <span class="badge">CLEARANCE: 0.0001%</span>
+    </div>
+
+    <div class="grid">
+      <article class="secret-box" onclick="runProtocol(1)">
+        <span class="key-pill">KEY [1]</span>
+        <h3>Permissionless Leverage</h3>
+        <p>Write code and distribute media once so every extra user costs near zero while compounding output.</p>
+      </article>
+
+      <article class="secret-box" onclick="runProtocol(2)">
+        <span class="key-pill">KEY [2]</span>
+        <h3>Category of One</h3>
+        <p>Don't fight head-on in crowded commoditized lanes—own a sharp, specific wedge where you are the obvious choice.</p>
+      </article>
+
+      <article class="secret-box" onclick="runProtocol(3)">
+        <span class="key-pill">KEY [3]</span>
+        <h3>Asymmetric Survival</h3>
+        <p>Keep fixed burn low and downside capped so you stay in the game long enough for outliers to hit.</p>
+      </article>
+    </div>
+
+    <div class="console" id="terminal-out">
+      &gt; Vault decrypted successfully.<br />
+      &gt; Press 1, 2, or 3 on your keyboard (or click a card) to inspect protocol logs.<span class="cursor"></span>
+    </div>
+
+    <div class="actions">
+      <span></span>
+      <button type="button" class="btn-ghost" onclick="lockVault()">LOCK VAULT [L]</button>
+    </div>
+  </section>
+
+  <script>
+    const canvas = document.getElementById("dollar-canvas");
+    const ctx = canvas.getContext("2d");
+    const fontSize = 15;
+    const glyphs = "$";
+    let drops = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const cols = Math.max(1, Math.floor(canvas.width / fontSize));
+      drops = Array.from({ length: cols }, () => Math.floor(Math.random() * -40));
+    }
+
+    function drawDollars() {
+      ctx.fillStyle = "rgba(3, 3, 5, 0.14)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#00ff66";
+      ctx.font = fontSize + "px monospace";
+
+      for (let i = 0; i < drops.length; i++) {
+        const y = drops[i] * fontSize;
+        ctx.fillText(glyphs, i * fontSize, y);
+        if (y > canvas.height && Math.random() > 0.97) {
+          drops[i] = 0;
         }
+        drops[i]++;
+      }
+    }
 
-        function drawDollars() {
-            ctx.clearRect(0, 0, width, height);
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    setInterval(drawDollars, 55);
 
-            for (let d of dollars) {
-                ctx.save();
-                ctx.translate(d.x, d.y);
-                ctx.rotate(d.rotation);
-                ctx.font = `700 ${d.size}px monospace`;
-                ctx.fillStyle = `rgba(${d.color}, ${d.alpha})`;
-                ctx.shadowColor = `rgba(${d.color}, ${d.alpha * 0.9})`;
-                ctx.shadowBlur = 10;
-                ctx.fillText('$', 0, 0);
-                ctx.restore();
+    const ids = ["q1", "q2", "q3"];
+    function updateStatus() {
+      const readyCount = ids.filter((id) => document.getElementById(id).value.trim().length >= 15).length;
+      document.getElementById("char-status").textContent = readyCount + " / 3 answers ready";
+    }
 
-                d.y += d.speedY;
-                d.x += d.driftX;
+    ids.forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateStatus);
+    });
 
-                if (d.y > height + 30) {
-                    d.y = -20;
-                    d.x = Math.random() * width;
-                }
-                if (d.x > width + 20) d.x = -20;
-                if (d.x < -20) d.x = width + 20;
-            }
+    function fillSampleAnswers() {
+      document.getElementById("q1").value = "Strict cash runway cap and zero personal guarantees on risky debt.";
+      document.getElementById("q2").value = "Changed payment terms to milestone-based delivery with walk-away rights.";
+      document.getElementById("q3").value = "Fixed onboarding friction and distribution loop before increasing ad spend.";
+      document.getElementById("err-msg").style.display = "none";
+      updateStatus();
+    }
 
-            requestAnimationFrame(drawDollars);
-        }
+    function unlockVault() {
+      const allValid = ids.every((id) => document.getElementById(id).value.trim().length >= 15);
+      const err = document.getElementById("err-msg");
+      if (!allValid) {
+        err.style.display = "block";
+        return;
+      }
+      err.style.display = "none";
+      document.getElementById("gate-view").style.display = "none";
+      document.getElementById("vault-view").style.display = "block";
+    }
 
-        window.addEventListener('resize', initCanvas);
-        initCanvas();
-        drawDollars();
+    function lockVault() {
+      document.getElementById("vault-view").style.display = "none";
+      document.getElementById("gate-view").style.display = "block";
+    }
 
-        function verifyAccess() {
-            const input = document.getElementById('answerInput').value.trim().toLowerCase();
-            const errorMsg = document.getElementById('error-msg');
-            
-            if (input.includes('distribution') || input.includes('audience') || input.includes('network') || input.includes('sales') || input.includes('leverage')) {
-                document.getElementById('gatekeeper').style.display = 'none';
-                document.getElementById('vault').style.display = 'block';
-            } else {
-                errorMsg.style.display = 'block';
-            }
-        }
+    function runProtocol(n) {
+      const messages = {
+        1: "PROTOCOL 01 // Build reusable software/assets once; scale distribution without linear labor cost.",
+        2: "PROTOCOL 02 // Define a distinct market position where direct price comparison breaks down.",
+        3: "PROTOCOL 03 // Protect solvency first; never let a single bad bet end the game."
+      };
+      const out = document.getElementById("terminal-out");
+      if (out && messages[n]) {
+        out.innerHTML = "&gt; " + messages[n] + '<span class="cursor"></span>';
+      }
+    }
 
-        document.getElementById('answerInput').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') verifyAccess();
-        });
-
-        document.addEventListener('keydown', function(e) {
-            if (document.getElementById('vault').style.display === 'block') {
-                const key = e.key.toLowerCase();
-                if (['1', '2', '3', 'b'].includes(key)) {
-                    triggerShortcut(key);
-                }
-            }
-        });
-
-        function triggerShortcut(key) {
-            document.querySelectorAll('.card').forEach(c => c.classList.remove('active-shortcut'));
-            const output = document.getElementById('console-output');
-
-            if (key === '1') {
-                document.getElementById('card-1').classList.add('active-shortcut');
-                output.innerHTML = "<strong style='color:#e5b82b'>[SHORTCUT 1 - LEVERAGE]:</strong> Build once, sell infinitely. Code, AI systems, and global media scale without permission.";
-            } else if (key === '2') {
-                document.getElementById('card-2').classList.add('active-shortcut');
-                output.innerHTML = "<strong style='color:#e5b82b'>[SHORTCUT 2 - EQUITY]:</strong> Salaries buy time; equity buys freedom. Own assets that grow even when you step away.";
-            } else if (key === '3') {
-                document.getElementById('card-3').classList.add('active-shortcut');
-                output.innerHTML = "<strong style='color:#e5b82b'>[SHORTCUT 3 - MONOPOLY]:</strong> Dominate a razor-sharp niche first, then expand outward where competitors can't catch up.";
-            } else if (key === 'b') {
-                output.innerHTML = "<strong style='color:#00ff66'>[BILLIONAIRE PROTOCOL - B]:</strong> Ship fast, learn in public, and stack high-leverage skills every single week.";
-            }
-        }
-    </script>
+    document.addEventListener("keydown", (e) => {
+      const vaultVisible = document.getElementById("vault-view").style.display === "block";
+      if (!vaultVisible) return;
+      if (e.key === "1") runProtocol(1);
+      if (e.key === "2") runProtocol(2);
+      if (e.key === "3") runProtocol(3);
+      if (e.key.toLowerCase() === "l") lockVault();
+    });
+  </script>
 </body>
 </html>
